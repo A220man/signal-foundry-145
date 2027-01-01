@@ -48,10 +48,20 @@ async def get_design(design_id: str):
 
 @app.get("/api/designs/file/{design_id}")
 async def design_file_design(design_id: str = Path(..., description="Name of the design")):
-    """Get DESIGN.md file path information."""
+    """Get DESIGN.md file path information with content preview."""
     md_path = os.path.join(designs_dir, f"{design_id}.md")
     if os.path.exists(md_path):
-        return {"metadata": DESIGNS[design_id], "md_path": md_path, "exists": True}
+        with open(md_path, 'r') as md_file:
+            md_content = md_file.read()
+        # Extract first 3 lines as preview
+        preview_lines = md_content.split('\n')[:3]
+        preview = '\n'.join(preview_lines)
+        return {
+            "metadata": DESIGNS[design_id],
+            "md_path": md_path,
+            "exists": True,
+            "content_preview": preview,
+        }
     raise HTTPException(status_code=404, detail=f"DESIGN.md not found for '{design_id}'")
 
 # Direct file serving - use /files/{design_id}.md

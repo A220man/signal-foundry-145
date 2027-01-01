@@ -74,6 +74,34 @@ def test_files_endpoint_cloudflare():
     assert "# DESIGN.md: cloudflare" in response.text
 
 
+def test_design_file_content_preview():
+    """Design file endpoint returns content preview."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    client = TestClient(app)
+
+    # Test content preview for ui-shadcn
+    response = client.get('/api/designs/file/ui-shadcn')
+    assert response.status_code == 200
+    data = response.json()
+    assert 'content_preview' in data
+    assert '# DESIGN.md: ui.shadcn' in data['content_preview']
+
+    # Test content preview for antd
+    response = client.get('/api/designs/file/antd')
+    assert response.status_code == 200
+    data = response.json()
+    assert 'content_preview' in data
+    assert '# DESIGN.md: antd' in data['content_preview']
+
+    # Test content preview for cloudflare
+    response = client.get('/api/designs/file/cloudflare')
+    assert response.status_code == 200
+    data = response.json()
+    assert 'content_preview' in data
+    assert '# DESIGN.md: cloudflare' in data['content_preview']
+
+
 def test_readme_no_broken_links():
     """README.md contains no getdesign.md references."""
     import os
